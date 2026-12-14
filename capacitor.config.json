@@ -1,0 +1,8 @@
+{
+  "appId": "com.satyam.pnlcalendar",
+  "appName": "P&L Calendar",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
