@@ -1,748 +1,704 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="P&L Calendar" />
-  <title>Daily P&L Calendar</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #334155;
-      --border: #334155;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --profit: #10b981;
-      --profit-bg: rgba(16, 185, 129, 0.16);
-      --loss: #ef4444;
-      --loss-bg: rgba(239, 68, 68, 0.16);
-      --accent: #3b82f6;
-      --today-ring: #60a5fa;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 12px;
-      padding-bottom: 28px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      flex: 1;
-    }
-
-    /* Header */
-    .header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--surface);
-      padding: 12px 14px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-    }
-
-    .month-nav {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .nav-btn {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      font-size: 18px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .nav-btn:active {
-      background: var(--surface-hover);
-    }
-
-    .month-title {
-      font-size: 18px;
-      font-weight: 700;
-      min-width: 145px;
-      text-align: center;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-small {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-small:active {
-      background: var(--surface-hover);
-    }
-
-    /* Summary Grid */
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    @media (min-width: 640px) {
-      .summary-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-
-    .card-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      font-weight: 500;
-    }
-
-    .card-val {
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
-    .val-profit { color: var(--profit); }
-    .val-loss { color: var(--loss); }
-    .val-neutral { color: var(--text); }
-
-    /* Calendar Wrapper */
-    .calendar-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-
-    .weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      text-align: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 8px;
-    }
-
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      flex: 1;
-    }
-
-    .day-cell {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      min-height: 68px;
-      padding: 6px 4px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      transition: transform 0.08s ease;
-      overflow: hidden;
-    }
-
-    @media (min-width: 640px) {
-      .day-cell {
-        min-height: 92px;
-        padding: 8px 6px;
-      }
-    }
-
-    .day-cell:active {
-      transform: scale(0.96);
-    }
-
-    .day-cell.empty {
-      background: transparent;
-      border-color: transparent;
-      cursor: default;
-    }
-
-    .day-cell.today {
-      border: 2px solid var(--today-ring);
-    }
-
-    .day-cell.has-profit {
-      background: var(--profit-bg);
-      border-color: rgba(16, 185, 129, 0.45);
-    }
-
-    .day-cell.has-loss {
-      background: var(--loss-bg);
-      border-color: rgba(239, 68, 68, 0.45);
-    }
-
-    .day-num {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-      align-self: flex-start;
-      padding-left: 3px;
-    }
-
-    .day-cell.today .day-num {
-      color: var(--today-ring);
-    }
-
-    .day-amount {
-      font-size: 11px;
-      font-weight: 800;
-      text-align: center;
-      word-break: break-all;
-      line-height: 1.15;
-    }
-
-    @media (min-width: 640px) {
-      .day-amount {
-        font-size: 14px;
-      }
-    }
-
-    .day-note-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 390px;
-      padding: 18px;
-      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.5);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 17px;
-      font-weight: 700;
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 22px;
-      cursor: pointer;
-      padding: 2px 6px;
-    }
-
-    .type-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .type-btn {
-      padding: 11px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text-muted);
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .type-btn.active-profit {
-      background: var(--profit-bg);
-      border-color: var(--profit);
-      color: var(--profit);
-    }
-
-    .type-btn.active-loss {
-      background: var(--loss-bg);
-      border-color: var(--loss);
-      color: var(--loss);
-    }
-
-    .input-group {
-      margin-bottom: 12px;
-    }
-
-    .input-group label {
-      display: block;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .input-box {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 12px;
-      color: var(--text);
-      font-size: 18px;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .input-box:focus {
-      border-color: var(--accent);
-    }
-
-    .quick-chips {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .chip {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .chip:active {
-      background: var(--surface-hover);
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .btn-save {
-      flex: 2;
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 12px;
-      border-radius: 11px;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-del {
-      flex: 1;
-      background: rgba(239, 68, 68, 0.15);
-      color: var(--loss);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      padding: 12px;
-      border-radius: 11px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily P&amp;L Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090d16;
+            color: #f1f5f9;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .cal-cell {
+            transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .cal-cell:active {
+            transform: scale(0.97);
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.96) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalPop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+    </style>
 </head>
-<body>
-  <div class="container">
-    <!-- Top Bar -->
-    <div class="header">
-      <div class="month-nav">
-        <button class="nav-btn" id="prevMonth" aria-label="Previous Month">&#8249;</button>
-        <div class="month-title" id="monthLabel">December 2026</div>
-        <button class="nav-btn" id="nextMonth" aria-label="Next Month">&#8250;</button>
-      </div>
-      <div class="header-actions">
-        <button class="btn-small" id="todayBtn">Today</button>
-        <button class="btn-small" id="exportBtn">CSV</button>
-      </div>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- 1. Top Header Bar -->
+    <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#090d16]/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                    <i data-lucide="calendar-check-2" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+                        Daily P&amp;L <span class="text-emerald-400">Tracker</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 hidden sm:block">Betting &amp; Trading Journal</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button onclick="openAddEntryToday()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 active:bg-emerald-700 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/20 cursor-pointer">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Add Entry</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-5">
+
+        <!-- 2. Summary Dashboard Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Total Net P&L -->
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-slate-400 mb-1.5">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider">Total Net P&amp;L</span>
+                    <i data-lucide="wallet" class="w-4 h-4 text-slate-500"></i>
+                </div>
+                <div id="stat-total-pnl" class="text-xl sm:text-2xl font-bold tracking-tight text-white">₹0</div>
+                <div id="stat-total-days" class="text-xs text-slate-400 mt-1">0 active days</div>
+            </div>
+
+            <!-- Selected Month P&L -->
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-slate-400 mb-1.5">
+                    <span id="stat-month-label" class="text-[11px] font-semibold uppercase tracking-wider">This Month</span>
+                    <i data-lucide="calendar" class="w-4 h-4 text-slate-500"></i>
+                </div>
+                <div id="stat-month-pnl" class="text-xl sm:text-2xl font-bold tracking-tight text-white">₹0</div>
+                <div id="stat-month-entries" class="text-xs text-slate-400 mt-1">0 entries</div>
+            </div>
+
+            <!-- Win Rate -->
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-slate-400 mb-1.5">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider">Win Rate</span>
+                    <i data-lucide="target" class="w-4 h-4 text-slate-500"></i>
+                </div>
+                <div id="stat-win-rate" class="text-xl sm:text-2xl font-bold tracking-tight text-emerald-400">0%</div>
+                <div id="stat-win-loss-days" class="text-xs text-slate-400 mt-1">0W / 0L days</div>
+            </div>
+
+            <!-- Best / Worst Day -->
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between text-slate-400 mb-1.5">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider">Best / Worst</span>
+                    <i data-lucide="activity" class="w-4 h-4 text-slate-500"></i>
+                </div>
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <span class="text-slate-400">Best</span>
+                        <span id="stat-best-day" class="font-bold text-emerald-400">—</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs sm:text-sm">
+                        <span class="text-slate-400">Worst</span>
+                        <span id="stat-worst-day" class="font-bold text-rose-400">—</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Main Content Area: Clean 2-Column Layout (Calendar + Recent Entries) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- Left / Main Column: Interactive Monthly Calendar -->
+            <section class="lg:col-span-8 rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-lg">
+                <!-- Calendar Toolbar -->
+                <div class="px-4 sm:px-6 py-4 border-b border-slate-800 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <h2 id="calendar-month-title" class="text-base sm:text-xl font-bold text-white tracking-tight">December 2026</h2>
+                        <button onclick="goToToday()" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+                            Today
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="changeMonth(-1)" aria-label="Previous Month" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="changeMonth(1)" aria-label="Next Month" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition cursor-pointer">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Weekday Headers -->
+                <div class="grid grid-cols-7 border-b border-slate-800 bg-slate-950/50 text-center">
+                    <div class="py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Sun</div>
+                    <div class="py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Mon</div>
+                    <div class="py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Tue</div>
+                    <div class="py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Wed</div>
+                    <div class="py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Thu</div>
+                    <div class="py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Fri</div>
+                    <div class="py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Sat</div>
+                </div>
+
+                <!-- Days Grid -->
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2 p-2 sm:p-3 bg-slate-950/30">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </section>
+
+            <!-- Right Column: Recent Entries Panel -->
+            <section class="lg:col-span-4 rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden shadow-lg">
+                <div class="px-4 sm:px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-bold text-white">Recent Entries</h3>
+                        <p id="recent-subtitle" class="text-[11px] text-slate-400 mt-0.5">Selected month log</p>
+                    </div>
+                    <span id="recent-count-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 font-semibold">0</span>
+                </div>
+                <div id="recent-entries-list" class="p-3 sm:p-4 space-y-2.5 max-h-[520px] overflow-y-auto">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Day Entry Modal (View / Add / Edit / Delete) -->
+    <div id="entry-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="modal-animate w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+                <div>
+                    <h3 id="modal-date-title" class="text-base font-bold text-white">19 Dec 2026</h3>
+                    <p id="modal-day-summary" class="text-xs text-slate-400 mt-0.5">Net P&amp;L: ₹0</p>
+                </div>
+                <button onclick="closeEntryModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                <!-- Add / Edit Form -->
+                <form id="entry-form" onsubmit="handleSaveEntry(event)" class="space-y-4">
+                    <input type="hidden" id="editing-entry-id" value="">
+
+                    <!-- Profit / Loss Toggle -->
+                    <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950 border border-slate-800">
+                        <button type="button" id="toggle-profit" onclick="setEntryType('profit')" class="py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-emerald-500 text-slate-950 shadow">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i> Profit (+)
+                        </button>
+                        <button type="button" id="toggle-loss" onclick="setEntryType('loss')" class="py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer text-slate-400 hover:text-white">
+                            <i data-lucide="trending-down" class="w-4 h-4"></i> Loss (-)
+                        </button>
+                    </div>
+
+                    <!-- Amount Input -->
+                    <div>
+                        <label for="entry-amount" class="block text-xs font-medium text-slate-400 mb-1.5">Amount (₹)</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">₹</span>
+                            <input type="number" id="entry-amount" step="any" min="0.01" required placeholder="e.g. 1500" class="w-full pl-8 pr-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <!-- Optional Note -->
+                    <div>
+                        <label for="entry-note" class="block text-xs font-medium text-slate-400 mb-1.5">Note / Match <span class="text-slate-600">(Optional)</span></label>
+                        <input type="text" id="entry-note" placeholder="e.g. IPL Mock / T20, Safe hedge exit..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 text-sm">
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button type="submit" id="btn-submit-entry" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer">
+                            <i data-lucide="check" class="w-4 h-4"></i>
+                            <span id="btn-submit-label">Save Entry</span>
+                        </button>
+                        <button type="button" id="btn-cancel-edit" onclick="resetEntryForm()" class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition cursor-pointer">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Existing Entries on Selected Date -->
+                <div class="pt-4 border-t border-slate-800">
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Entries on this date</h4>
+                    <div id="modal-entries-list" class="space-y-2">
+                        <!-- Dynamically rendered -->
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- Monthly Summary -->
-    <div class="summary-grid">
-      <div class="card">
-        <div class="card-label">Month Net P&amp;L</div>
-        <div class="card-val val-neutral" id="netPnl">₹0</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Total Profit</div>
-        <div class="card-val val-profit" id="totalProfit">₹0</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Total Loss</div>
-        <div class="card-val val-loss" id="totalLoss">₹0</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Green / Red Days</div>
-        <div class="card-val val-neutral" id="winStats">0G / 0R</div>
-      </div>
-    </div>
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Calendar -->
-    <div class="calendar-box">
-      <div class="weekdays">
-        <div>Sun</div>
-        <div>Mon</div>
-        <div>Tue</div>
-        <div>Wed</div>
-        <div>Thu</div>
-        <div>Fri</div>
-        <div>Sat</div>
-      </div>
-      <div class="days-grid" id="daysGrid"></div>
-    </div>
-  </div>
+    <script>
+        const STORAGE_KEY = 'daily_pnl_tracker_live_v1';
 
-  <!-- Entry Modal -->
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
-      <div class="modal-header">
-        <div class="modal-title" id="modalDateTitle">14 Dec 2026</div>
-        <button class="close-btn" id="closeModal">&times;</button>
-      </div>
+        // Application State
+        let entries = []; // { id, date: 'YYYY-MM-DD', type: 'profit'|'loss', amount: Number, note: String }
+        let currentDate = new Date();
+        let selectedDateStr = null;
+        let currentEntryType = 'profit';
 
-      <div class="type-toggle">
-        <button class="type-btn active-profit" id="btnProfit" type="button">+ Profit</button>
-        <button class="type-btn" id="btnLoss" type="button">- Loss</button>
-      </div>
-
-      <div class="input-group">
-        <label for="amountInput">Amount (₹)</label>
-        <input type="number" id="amountInput" class="input-box" placeholder="0" inputmode="decimal" />
-      </div>
-
-      <div class="quick-chips">
-        <button type="button" class="chip" data-add="100">+100</button>
-        <button type="button" class="chip" data-add="500">+500</button>
-        <button type="button" class="chip" data-add="1000">+1,000</button>
-        <button type="button" class="chip" data-add="5000">+5,000</button>
-      </div>
-
-      <div class="input-group">
-        <label for="noteInput">Note (Optional)</label>
-        <input type="text" id="noteInput" class="input-box" style="font-size:14px;font-weight:500;" placeholder="e.g. Nifty, Shop sales, Expense..." />
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" class="btn-del" id="deleteBtn">Clear</button>
-        <button type="button" class="btn-save" id="saveBtn">Save</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "daily_pnl_calendar_v1";
-    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-
-    const now = new Date();
-    let currentYear = now.getFullYear();
-    let currentMonth = now.getMonth();
-    let selectedDateKey = null;
-    let selectedType = "profit";
-
-    const monthNames = [
-      "January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December"
-    ];
-
-    const daysGrid = document.getElementById("daysGrid");
-    const monthLabel = document.getElementById("monthLabel");
-    const netPnlEl = document.getElementById("netPnl");
-    const totalProfitEl = document.getElementById("totalProfit");
-    const totalLossEl = document.getElementById("totalLoss");
-    const winStatsEl = document.getElementById("winStats");
-
-    const modalOverlay = document.getElementById("modalOverlay");
-    const modalDateTitle = document.getElementById("modalDateTitle");
-    const btnProfit = document.getElementById("btnProfit");
-    const btnLoss = document.getElementById("btnLoss");
-    const amountInput = document.getElementById("amountInput");
-    const noteInput = document.getElementById("noteInput");
-
-    function formatINR(num) {
-      const absVal = Math.abs(num);
-      return "₹" + absVal.toLocaleString("en-IN", { maximumFractionDigits: 2 });
-    }
-
-    function formatShortINR(num) {
-      const absVal = Math.abs(num);
-      if (absVal >= 100000) return (absVal / 100000).toFixed(1).replace(/\.0$/, "") + "L";
-      if (absVal >= 1000) return (absVal / 1000).toFixed(1).replace(/\.0$/, "") + "k";
-      return absVal.toLocaleString("en-IN");
-    }
-
-    function pad(n) {
-      return n < 10 ? "0" + n : "" + n;
-    }
-
-    function getDateKey(y, m, d) {
-      return `${y}-${pad(m + 1)}-${pad(d)}`;
-    }
-
-    function saveEntries() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-    }
-
-    function renderCalendar() {
-      monthLabel.textContent = `${monthNames[currentMonth]} ${currentYear}`;
-      daysGrid.innerHTML = "";
-
-      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
-      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-      let monthProfit = 0;
-      let monthLoss = 0;
-      let greenDays = 0;
-      let redDays = 0;
-
-      for (let i = 0; i < firstDay; i++) {
-        const emptyCell = document.createElement("div");
-        emptyCell.className = "day-cell empty";
-        daysGrid.appendChild(emptyCell);
-      }
-
-      const todayKey = getDateKey(now.getFullYear(), now.getMonth(), now.getDate());
-
-      for (let day = 1; day <= daysInMonth; day++) {
-        const key = getDateKey(currentYear, currentMonth, day);
-        const item = entries[key];
-        const cell = document.createElement("div");
-        cell.className = "day-cell";
-        if (key === todayKey) cell.classList.add("today");
-
-        const numDiv = document.createElement("div");
-        numDiv.className = "day-num";
-        numDiv.textContent = day;
-        cell.appendChild(numDiv);
-
-        if (item && item.amount > 0) {
-          const amtDiv = document.createElement("div");
-          amtDiv.className = "day-amount";
-          if (item.type === "profit") {
-            cell.classList.add("has-profit");
-            amtDiv.classList.add("val-profit");
-            amtDiv.textContent = "+" + formatShortINR(item.amount);
-            monthProfit += item.amount;
-            greenDays++;
-          } else {
-            cell.classList.add("has-loss");
-            amtDiv.classList.add("val-loss");
-            amtDiv.textContent = "-" + formatShortINR(item.amount);
-            monthLoss += item.amount;
-            redDays++;
-          }
-          cell.appendChild(amtDiv);
-
-          if (item.note) {
-            const dot = document.createElement("div");
-            dot.className = "day-note-dot";
-            cell.appendChild(dot);
-          }
+        // Currency Formatter (INR ₹)
+        function formatINR(value, showSign = false) {
+            const num = Number(value) || 0;
+            const absFormatted = new Intl.NumberFormat('en-IN', {
+                maximumFractionDigits: 0
+            }).format(Math.round(Math.abs(num)));
+            if (num > 0) return `${showSign ? '+' : ''}₹${absFormatted}`;
+            if (num < 0) return `-₹${absFormatted}`;
+            return '₹0';
         }
 
-        cell.addEventListener("click", () => openModal(key, day));
-        daysGrid.appendChild(cell);
-      }
-
-      const net = monthProfit - monthLoss;
-      totalProfitEl.textContent = "+" + formatINR(monthProfit);
-      totalLossEl.textContent = "-" + formatINR(monthLoss);
-      winStatsEl.textContent = `${greenDays}G / ${redDays}R`;
-
-      netPnlEl.className = "card-val " + (net > 0 ? "val-profit" : net < 0 ? "val-loss" : "val-neutral");
-      netPnlEl.textContent = (net > 0 ? "+" : net < 0 ? "-" : "") + formatINR(net);
-    }
-
-    function setType(type) {
-      selectedType = type;
-      btnProfit.className = "type-btn" + (type === "profit" ? " active-profit" : "");
-      btnLoss.className = "type-btn" + (type === "loss" ? " active-loss" : "");
-    }
-
-    function openModal(key, day) {
-      selectedDateKey = key;
-      modalDateTitle.textContent = `${day} ${monthNames[currentMonth]} ${currentYear}`;
-      const existing = entries[key];
-      if (existing) {
-        setType(existing.type);
-        amountInput.value = existing.amount;
-        noteInput.value = existing.note || "";
-      } else {
-        setType("profit");
-        amountInput.value = "";
-        noteInput.value = "";
-      }
-      modalOverlay.classList.add("open");
-      setTimeout(() => amountInput.focus(), 80);
-    }
-
-    function closeModal() {
-      modalOverlay.classList.remove("open");
-      selectedDateKey = null;
-    }
-
-    btnProfit.addEventListener("click", () => setType("profit"));
-    btnLoss.addEventListener("click", () => setType("loss"));
-
-    document.querySelectorAll(".chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        const add = parseFloat(chip.dataset.add) || 0;
-        const curr = parseFloat(amountInput.value) || 0;
-        amountInput.value = curr + add;
-      });
-    });
-
-    document.getElementById("saveBtn").addEventListener("click", () => {
-      if (!selectedDateKey) return;
-      const val = parseFloat(amountInput.value);
-      if (!val || val <= 0) {
-        delete entries[selectedDateKey];
-      } else {
-        entries[selectedDateKey] = {
-          type: selectedType,
-          amount: val,
-          note: noteInput.value.trim()
-        };
-      }
-      saveEntries();
-      renderCalendar();
-      closeModal();
-    });
-
-    document.getElementById("deleteBtn").addEventListener("click", () => {
-      if (!selectedDateKey) return;
-      delete entries[selectedDateKey];
-      saveEntries();
-      renderCalendar();
-      closeModal();
-    });
-
-    document.getElementById("closeModal").addEventListener("click", closeModal);
-    modalOverlay.addEventListener("click", (e) => {
-      if (e.target === modalOverlay) closeModal();
-    });
-
-    document.getElementById("prevMonth").addEventListener("click", () => {
-      currentMonth--;
-      if (currentMonth < 0) {
-        currentMonth = 11;
-        currentYear--;
-      }
-      renderCalendar();
-    });
-
-    document.getElementById("nextMonth").addEventListener("click", () => {
-      currentMonth++;
-      if (currentMonth > 11) {
-        currentMonth = 0;
-        currentYear++;
-      }
-      renderCalendar();
-    });
-
-    document.getElementById("todayBtn").addEventListener("click", () => {
-      currentYear = now.getFullYear();
-      currentMonth = now.getMonth();
-      renderCalendar();
-    });
-
-    document.getElementById("exportBtn").addEventListener("click", () => {
-      const prefix = `${currentYear}-${pad(currentMonth + 1)}`;
-      let rows = [["Date", "Type", "Amount", "Signed_PnL", "Note"]];
-      Object.keys(entries).sort().forEach(k => {
-        if (k.startsWith(prefix)) {
-          const e = entries[k];
-          const signed = e.type === "profit" ? e.amount : -e.amount;
-          rows.push([k, e.type, e.amount, signed, `"${(e.note || "").replace(/"/g, '""')}"`]);
+        // Compact Currency for Calendar Cells on Small Screens
+        function formatCompactINR(value) {
+            const absVal = Math.abs(value);
+            const sign = value > 0 ? '+' : value < 0 ? '-' : '';
+            if (absVal >= 100000) return `${sign}₹${(absVal / 100000).toFixed(1)}L`;
+            if (absVal >= 10000) return `${sign}₹${(absVal / 1000).toFixed(1)}k`;
+            return `${sign}₹${Math.round(absVal).toLocaleString('en-IN')}`;
         }
-      });
-      const csv = rows.map(r => r.join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `PnL_${prefix}.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
 
-    renderCalendar();
-  </script>
+        function toDateKey(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatReadableDate(dateStr) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(y, m - 1, d);
+            return dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const style = type === 'success'
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                : 'bg-rose-500/15 border-rose-500/40 text-rose-300';
+            toast.className = `px-4 py-2.5 rounded-xl border backdrop-blur-md text-xs font-semibold shadow-xl ${style} transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 250);
+            }, 2200);
+        }
+
+        // Load from localStorage (clean empty state on first visit)
+        function loadData() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        entries = parsed;
+                        return;
+                    }
+                } catch (err) {
+                    entries = [];
+                }
+            }
+            entries = [];
+        }
+
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        }
+
+        // Aggregate daily P&L totals
+        function getDailyTotalsMap() {
+            const map = {};
+            entries.forEach(entry => {
+                if (!map[entry.date]) {
+                    map[entry.date] = { net: 0, count: 0 };
+                }
+                const delta = entry.type === 'profit' ? Number(entry.amount) : -Number(entry.amount);
+                map[entry.date].net += delta;
+                map[entry.date].count += 1;
+            });
+            return map;
+        }
+
+        // Update Summary Cards
+        function updateSummaryCards(dailyMap) {
+            const allDates = Object.keys(dailyMap);
+            let totalNet = 0;
+            let winDays = 0;
+            let lossDays = 0;
+            let bestDay = 0;
+            let worstDay = 0;
+
+            allDates.forEach(d => {
+                const net = dailyMap[d].net;
+                totalNet += net;
+                if (net > 0) winDays++;
+                else if (net < 0) lossDays++;
+                if (net > bestDay) bestDay = net;
+                if (net < worstDay) worstDay = net;
+            });
+
+            const monthPrefix = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+            let monthNet = 0;
+            let monthCount = 0;
+            entries.forEach(e => {
+                if (e.date.startsWith(monthPrefix)) {
+                    monthNet += e.type === 'profit' ? Number(e.amount) : -Number(e.amount);
+                    monthCount++;
+                }
+            });
+
+            const totalEl = document.getElementById('stat-total-pnl');
+            totalEl.textContent = formatINR(totalNet, true);
+            totalEl.className = `text-xl sm:text-2xl font-bold tracking-tight ${totalNet > 0 ? 'text-emerald-400' : totalNet < 0 ? 'text-rose-400' : 'text-white'}`;
+            document.getElementById('stat-total-days').textContent = `${allDates.length} active day${allDates.length === 1 ? '' : 's'}`;
+
+            document.getElementById('stat-month-label').textContent = currentDate.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' });
+            const monthEl = document.getElementById('stat-month-pnl');
+            monthEl.textContent = formatINR(monthNet, true);
+            monthEl.className = `text-xl sm:text-2xl font-bold tracking-tight ${monthNet > 0 ? 'text-emerald-400' : monthNet < 0 ? 'text-rose-400' : 'text-white'}`;
+            document.getElementById('stat-month-entries').textContent = `${monthCount} entr${monthCount === 1 ? 'y' : 'ies'}`;
+
+            const decidedDays = winDays + lossDays;
+            const winRate = decidedDays > 0 ? Math.round((winDays / decidedDays) * 100) : 0;
+            const wrEl = document.getElementById('stat-win-rate');
+            wrEl.textContent = `${winRate}%`;
+            wrEl.className = `text-xl sm:text-2xl font-bold tracking-tight ${winRate >= 50 ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('stat-win-loss-days').textContent = `${winDays}W / ${lossDays}L days`;
+
+            document.getElementById('stat-best-day').textContent = bestDay > 0 ? formatINR(bestDay, true) : '—';
+            document.getElementById('stat-worst-day').textContent = worstDay < 0 ? formatINR(worstDay, true) : '—';
+        }
+
+        // Render Monthly Calendar Grid
+        function renderCalendar(dailyMap) {
+            const grid = document.getElementById('calendar-grid');
+            grid.innerHTML = '';
+
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            document.getElementById('calendar-month-title').textContent = currentDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayKey = toDateKey(new Date());
+
+            // Leading blank cells
+            for (let i = 0; i < firstDayIndex; i++) {
+                const spacer = document.createElement('div');
+                spacer.className = 'min-h-[68px] sm:min-h-[84px] rounded-xl bg-slate-900/25 border border-slate-800/30';
+                grid.appendChild(spacer);
+            }
+
+            // Day cells
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const data = dailyMap[dateKey];
+                const isToday = dateKey === todayKey;
+
+                let cellStyle = 'bg-slate-900/70 border-slate-800/90 hover:border-slate-600';
+                let pnlBadge = '';
+
+                if (data) {
+                    if (data.net > 0) {
+                        cellStyle = 'bg-emerald-500/10 border-emerald-500/35 hover:border-emerald-400/70 hover:bg-emerald-500/15';
+                        pnlBadge = `<div class="mt-auto text-[10px] sm:text-xs font-bold text-emerald-400 truncate w-full">${formatCompactINR(data.net)}</div>`;
+                    } else if (data.net < 0) {
+                        cellStyle = 'bg-rose-500/10 border-rose-500/35 hover:border-rose-400/70 hover:bg-rose-500/15';
+                        pnlBadge = `<div class="mt-auto text-[10px] sm:text-xs font-bold text-rose-400 truncate w-full">${formatCompactINR(data.net)}</div>`;
+                    } else {
+                        cellStyle = 'bg-slate-800/60 border-slate-700 hover:border-slate-500';
+                        pnlBadge = `<div class="mt-auto text-[10px] sm:text-xs font-semibold text-slate-400">₹0</div>`;
+                    }
+                }
+
+                const todayRing = isToday ? 'ring-2 ring-emerald-400/70' : '';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => openEntryModal(dateKey);
+                btn.className = `cal-cell min-h-[68px] sm:min-h-[84px] p-1.5 sm:p-2 rounded-xl border flex flex-col items-start justify-between text-left cursor-pointer ${cellStyle} ${todayRing}`;
+                btn.innerHTML = `
+                    <div class="w-full flex items-center justify-between gap-1">
+                        <span class="text-xs sm:text-sm font-semibold ${isToday ? 'text-emerald-300' : 'text-slate-300'}">${day}</span>
+                        ${data ? `<span class="text-[9px] sm:text-[10px] px-1.5 rounded bg-slate-950/70 text-slate-400 font-medium">${data.count}</span>` : ''}
+                    </div>
+                    ${pnlBadge}
+                `;
+                grid.appendChild(btn);
+            }
+        }
+
+        // Render Recent Entries Panel (Right Column)
+        function renderRecentEntries() {
+            const list = document.getElementById('recent-entries-list');
+            const monthPrefix = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+            const monthLabel = currentDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+            document.getElementById('recent-subtitle').textContent = monthLabel;
+
+            const monthEntries = entries
+                .filter(e => e.date.startsWith(monthPrefix))
+                .sort((a, b) => b.date.localeCompare(a.date));
+
+            document.getElementById('recent-count-badge').textContent = monthEntries.length;
+
+            if (monthEntries.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 px-4 text-xs text-slate-400 bg-slate-950/40 rounded-xl border border-slate-800/60">No entries yet. Click any date on the calendar to log your first P&amp;L.</div>`;
+                return;
+            }
+
+            list.innerHTML = monthEntries.map(e => {
+                const isProfit = e.type === 'profit';
+                const noteText = e.note ? escapeHtml(e.note) : (isProfit ? 'Profit Entry' : 'Loss Entry');
+                return `
+                    <div class="flex items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-950/70 hover:bg-slate-800/60 border border-slate-800/90 transition group">
+                        <button type="button" onclick="openEntryModal('${e.date}')" class="min-w-0 flex-1 text-left cursor-pointer">
+                            <div class="text-xs sm:text-sm font-semibold text-slate-200 truncate">${noteText}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">${formatReadableDate(e.date)}</div>
+                        </button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-xs sm:text-sm font-bold ${isProfit ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${isProfit ? '+' : '-'}${formatINR(e.amount)}
+                            </span>
+                            <button type="button" onclick="deleteEntry('${e.id}')" title="Delete Entry" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAll() {
+            const dailyMap = getDailyTotalsMap();
+            updateSummaryCards(dailyMap);
+            renderCalendar(dailyMap);
+            renderRecentEntries();
+            lucide.createIcons();
+        }
+
+        // Month Navigation
+        function changeMonth(delta) {
+            currentDate.setMonth(currentDate.getMonth() + delta);
+            renderAll();
+        }
+
+        function goToToday() {
+            currentDate = new Date();
+            renderAll();
+        }
+
+        // Modal Handlers
+        function openAddEntryToday() {
+            openEntryModal(toDateKey(new Date()));
+        }
+
+        function openEntryModal(dateStr) {
+            selectedDateStr = dateStr;
+            document.getElementById('modal-date-title').textContent = formatReadableDate(dateStr);
+            resetEntryForm();
+            renderModalEntriesList();
+
+            const modal = document.getElementById('entry-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+            setTimeout(() => document.getElementById('entry-amount').focus(), 80);
+        }
+
+        function closeEntryModal() {
+            const modal = document.getElementById('entry-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            selectedDateStr = null;
+            resetEntryForm();
+        }
+
+        function resetEntryForm() {
+            document.getElementById('editing-entry-id').value = '';
+            document.getElementById('entry-amount').value = '';
+            document.getElementById('entry-note').value = '';
+            document.getElementById('btn-submit-label').textContent = 'Save Entry';
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            setEntryType('profit');
+        }
+
+        function setEntryType(type) {
+            currentEntryType = type;
+            const btnP = document.getElementById('toggle-profit');
+            const btnL = document.getElementById('toggle-loss');
+            const btnSave = document.getElementById('btn-submit-entry');
+
+            if (type === 'profit') {
+                btnP.className = 'py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-emerald-500 text-slate-950 shadow';
+                btnL.className = 'py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer text-slate-400 hover:text-white';
+                btnSave.className = 'flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer';
+            } else {
+                btnL.className = 'py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer bg-rose-500 text-white shadow';
+                btnP.className = 'py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer text-slate-400 hover:text-white';
+                btnSave.className = 'flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm transition shadow-lg shadow-rose-500/20 flex items-center justify-center gap-2 cursor-pointer';
+            }
+        }
+
+        function handleSaveEntry(event) {
+            event.preventDefault();
+            if (!selectedDateStr) return;
+
+            const editId = document.getElementById('editing-entry-id').value;
+            const amountVal = parseFloat(document.getElementById('entry-amount').value);
+            const noteVal = document.getElementById('entry-note').value.trim();
+            if (!amountVal || amountVal <= 0) return;
+
+            if (editId) {
+                const idx = entries.findIndex(e => e.id === editId);
+                if (idx !== -1) {
+                    entries[idx] = {
+                        ...entries[idx],
+                        type: currentEntryType,
+                        amount: amountVal,
+                        note: noteVal
+                    };
+                    showToast('Entry updated');
+                }
+            } else {
+                entries.push({
+                    id: `entry-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                    date: selectedDateStr,
+                    type: currentEntryType,
+                    amount: amountVal,
+                    note: noteVal
+                });
+                showToast(`Saved ${currentEntryType === 'profit' ? '+' : '-'}${formatINR(amountVal)}`);
+            }
+
+            saveData();
+            resetEntryForm();
+            renderModalEntriesList();
+            renderAll();
+        }
+
+        function startEditEntry(id) {
+            const target = entries.find(e => e.id === id);
+            if (!target) return;
+
+            document.getElementById('editing-entry-id').value = target.id;
+            document.getElementById('entry-amount').value = target.amount;
+            document.getElementById('entry-note').value = target.note || '';
+            setEntryType(target.type);
+            document.getElementById('btn-submit-label').textContent = 'Update Entry';
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            document.getElementById('entry-amount').focus();
+        }
+
+        function deleteEntry(id) {
+            entries = entries.filter(e => e.id !== id);
+            saveData();
+            if (selectedDateStr) {
+                if (document.getElementById('editing-entry-id').value === id) resetEntryForm();
+                renderModalEntriesList();
+            }
+            renderAll();
+            showToast('Entry deleted', 'error');
+        }
+
+        function renderModalEntriesList() {
+            const list = document.getElementById('modal-entries-list');
+            const dayEntries = entries.filter(e => e.date === selectedDateStr);
+            const dayNet = dayEntries.reduce((sum, e) => sum + (e.type === 'profit' ? Number(e.amount) : -Number(e.amount)), 0);
+
+            document.getElementById('modal-day-summary').innerHTML =
+                `Net P&amp;L: <span class="font-bold ${dayNet > 0 ? 'text-emerald-400' : dayNet < 0 ? 'text-rose-400' : 'text-slate-300'}">${formatINR(dayNet, true)}</span>`;
+
+            if (dayEntries.length === 0) {
+                list.innerHTML = `<div class="text-xs text-slate-500 text-center py-4 bg-slate-950/40 rounded-xl border border-slate-800/60">No entries yet for this date.</div>`;
+                return;
+            }
+
+            list.innerHTML = dayEntries.map(e => {
+                const isProfit = e.type === 'profit';
+                return `
+                    <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-950/70 border border-slate-800">
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold ${isProfit ? 'text-emerald-400' : 'text-rose-400'}">
+                                ${isProfit ? '+' : '-'}${formatINR(e.amount)}
+                            </div>
+                            <div class="text-[11px] text-slate-400 truncate mt-0.5">${e.note ? escapeHtml(e.note) : 'No note'}</div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button type="button" onclick="startEditEntry('${e.id}')" title="Edit Entry" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/10 transition cursor-pointer">
+                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button type="button" onclick="deleteEntry('${e.id}')" title="Delete Entry" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 transition cursor-pointer">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // Keyboard & Backdrop Close
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeEntryModal();
+            }
+        });
+        document.getElementById('entry-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'entry-modal') closeEntryModal();
+        });
+
+        // Init
+        loadData();
+        renderAll();
+    </script>
 </body>
 </html>
